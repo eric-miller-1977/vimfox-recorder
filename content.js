@@ -43,20 +43,18 @@
   let statsBytes = 0, statsMs = 0, statsTick = 0, statsTarget = 0;
 
   const CSS = `
-    :host{--ink:#0b0d12;--surface:#141821;--line:#2a3242;--text:#eef1f7;--muted:#93a0b4;--amber:#ffb020;--red:#ff3b47;--green:#2fd07a;--blue:#3d9bff}
+    :host{--amber:#ffd54f;--red:#ff3b47;--green:#2fd07a;--blue:#3d9bff;--text:#eee;--muted:#aaa}
     [hidden]{display:none!important}
-    .hint{position:fixed;transform:translate(-50%,-50%);min-width:22px;height:22px;padding:0 5px;display:grid;place-items:center;color:#14100a;background:linear-gradient(160deg,#ffd166,var(--amber));border:2px solid #14100a;border-radius:5px;font:bold 13px ui-monospace,monospace;box-shadow:0 2px 10px #000a;pointer-events:none;animation:vf-in .14s ease-out}
-    @keyframes vf-in{from{transform:translate(-50%,-50%) scale(.6);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
-    #status{position:fixed;right:16px;bottom:16px;max-width:min(430px,calc(100vw - 32px));padding:10px 13px;border-radius:9px;color:var(--text);background:#141821f2;border:1px solid var(--line);border-left:3px solid var(--amber);font:13px/1.45 system-ui,sans-serif;box-shadow:0 8px 28px #000a;white-space:pre-wrap;pointer-events:none}
-    #status.recording{border-left-color:var(--red)}
-    #status.recording::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:8px;box-shadow:0 0 10px var(--red);animation:vf-pulse 1.2s ease-in-out infinite}
+    .hint{position:fixed;z-index:2147483647;background:#ffd54f;color:#000;font:bold 12px monospace;padding:1px 3px;border:1px solid #000;border-radius:3px;text-transform:uppercase;pointer-events:none}
+    #status{position:fixed;right:8px;bottom:8px;max-width:min(430px,calc(100vw - 16px));padding:6px 9px;border-radius:4px;color:var(--text);background:#222;border:1px solid #000;border-left:3px solid var(--amber);font:12px/1.45 monospace;white-space:pre-wrap;pointer-events:none}
+    #status.recording{border-left-color:var(--amber)}
+    #status.recording::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--amber);margin-right:7px;vertical-align:1px}
     #status.waiting{border-left-color:var(--blue)}
-    @keyframes vf-pulse{0%,100%{opacity:1}50%{opacity:.25}}
-    #stats{position:fixed;left:16px;bottom:16px;padding:7px 11px;border-radius:8px;background:#0b0d12e6;border:1px solid var(--line);color:var(--muted);font:12px/1.3 ui-monospace,monospace;box-shadow:0 6px 20px #0009;white-space:nowrap;pointer-events:none;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}
-    #stats.good{color:var(--green);border-color:#2fd07a55}
-    #stats.warn{color:var(--amber);border-color:#ffb02055}
-    #stats.bad{color:var(--red);border-color:#ff3b4755}
-    #stats.paused{color:var(--blue);border-color:#3d9bff55}
+    #stats{position:fixed;left:8px;bottom:8px;padding:5px 8px;border-radius:4px;background:#222;border:1px solid #000;color:var(--muted);font:11px/1.3 monospace;white-space:nowrap;pointer-events:none;max-width:calc(100vw - 16px);overflow:hidden;text-overflow:ellipsis}
+    #stats.good{color:var(--green)}
+    #stats.warn{color:var(--amber)}
+    #stats.bad{color:var(--red)}
+    #stats.paused{color:var(--blue)}
   `;
 
   const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
@@ -279,8 +277,8 @@
 
   function positionHint(el, video) {
     const rect = video.getBoundingClientRect();
-    el.style.left = Math.max(24, rect.left + 24) + "px";
-    el.style.top = Math.max(16, rect.top + 16) + "px";
+    el.style.left = rect.left + "px";
+    el.style.top = rect.top + "px";
   }
 
   // Метки как в Vimfox: одинаковая длина, основание = алфавит, младший разряд справа.
@@ -336,7 +334,7 @@
     clearSelection();
     selectedVideo = video;
     savedOutline = { outline: video.style.outline, outlineOffset: video.style.outlineOffset };
-    video.style.outline = "3px solid #2fd07a";
+    video.style.outline = "3px solid #ffd54f";
     video.style.outlineOffset = "3px";
   }
 
