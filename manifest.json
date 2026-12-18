@@ -1,0 +1,49 @@
+{
+  "manifest_version": 3,
+  "name": "Vimfox Recorder",
+  "version": "1.3.1",
+  "description": "Select an HTML5 video with Vimium-style hints and record its playback in high quality WebM.",
+  "permissions": [
+    "downloads",
+    "alarms",
+    "storage",
+    "unlimitedStorage"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "scripts": [
+      "background.js"
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "hotkeys.js",
+        "content.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "vimfox-recorder@example.local",
+      "strict_min_version": "128.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  },
+  "action": {
+    "default_title": "Vimfox Recorder — качество и управление",
+    "default_popup": "popup.html"
+  },
+  "homepage_url": "https://github.com/knightofflamingsword-beep/vimfox-recorder"
+}

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vimfox Recorder</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<div class="app">
+  <header class="head">
+    <div class="brand">
+      <span class="rec-dot" aria-hidden="true"></span>
+      <div><h1>Vimfox <b>Recorder</b></h1><p>качество и управление</p></div>
+    </div>
+    <button id="close" class="icon-btn" type="button" aria-label="Закрыть" title="Закрыть">✕</button>
+  </header>
+
+  <section class="tab-card" aria-live="polite">
+    <div class="tab-info">
+      <div id="state-title" class="state-title">Видео не выбрано</div>
+      <div id="state-sub" class="state-sub">Откройте страницу с видео</div>
+    </div>
+    <button id="pick" class="primary" type="button">Показать метки</button>
+  </section>
+
+  <div class="flow" id="flow" aria-label="Схема управления"></div>
+
+  <div class="meta-row">
+    <span id="saved" class="saved">Сохранено</span>
+    <span class="keys" id="keys-line"></span>
+  </div>
+
+  <main class="body">
+    <div class="hk">
+      <div class="hk-title">Горячие клавиши</div>
+      <div class="hk-row"><label for="hk-action">Главная</label><input id="hk-action" class="hk-input" type="text" spellcheck="false" placeholder="KeyR"></div>
+      <div class="hk-row"><label for="hk-hints">Только метки</label><input id="hk-hints" class="hk-input" type="text" spellcheck="false" placeholder="выключено"></div>
+      <div class="hk-row"><label for="hk-cancel">Отмена</label><input id="hk-cancel" class="hk-input" type="text" spellcheck="false" placeholder="Escape"></div>
+      <div class="hk-row"><label for="hk-alphabet">Алфавит меток</label><input id="hk-alphabet" class="hk-input" type="text" spellcheck="false" placeholder="1234567890"></div>
+      <div class="row switch-row"><span class="switch-label" id="hk-enabled-label">Клавиши включены</span><label class="switch"><input id="hk-enabled" type="checkbox" aria-labelledby="hk-enabled-label"><span class="switch-ui" aria-hidden="true"></span></label></div>
+      <div class="row switch-row"><span class="switch-label" id="hk-inputs-label">Не мешать полям ввода</span><label class="switch"><input id="hk-inputs" type="checkbox" aria-labelledby="hk-inputs-label"><span class="switch-ui" aria-hidden="true"></span></label></div>
+      <div class="hk-note">Кликни по полю и нажми сочетание. <code>Backspace</code> очищает «Только метки». Символ главной клавиши автоматически исключается из алфавита меток. По умолчанию метки — цифры <code>1…0</code>: они не конфликтуют с навигацией Vimfox. Defaults — в <code>hotkeys.js</code>.</div>
+      <div class="hk-actions"><button id="hk-reset" class="btn ghost" type="button">Сброс клавиш</button></div>
+      <div class="error" id="hk-error" hidden></div>
+    </div>
+
+    <div class="row"><label for="preset">Пресет качества</label>
+      <select id="preset">
+        <option value="auto">Авто — по разрешению</option>
+        <option value="max">Максимум — почти без потерь</option>
+        <option value="high">Высокое — рекомендуется</option>
+        <option value="medium">Среднее</option>
+        <option value="low">Экономное</option>
+        <option value="custom">Свой битрейт</option>
+      </select>
+    </div>
+    <div class="row"><label for="video">Видео — <b id="video-out">12.0</b> Мбит/с</label><input id="video" type="range" min="1" max="50" step="0.5"></div>
+    <div class="row"><label for="audio">Аудио</label>
+      <select id="audio">
+        <option value="96">96 кбит/с — речь</option>
+        <option value="128">128 кбит/с</option>
+        <option value="192">192 кбит/с — рекомендуется</option>
+        <option value="256">256 кбит/с</option>
+        <option value="320">320 кбит/с — максимум</option>
+      </select>
+    </div>
+    <div class="row"><label for="codec">Кодек</label>
+      <select id="codec">
+        <option value="auto">Авто — VP9, иначе VP8</option>
+        <option value="vp9">VP9 — лучше на бит</option>
+        <option value="vp8">VP8 — совместимость</option>
+      </select>
+    </div>
+    <div class="row"><label for="hint">Приоритет кодирования</label>
+      <select id="hint">
+        <option value="auto">Авто</option>
+        <option value="detail">Детализация — резкость</option>
+        <option value="motion">Движение — плавность</option>
+        <option value="text">Текст и графика</option>
+      </select>
+    </div>
+    <div class="row"><label for="limit">Лимит размера записи</label>
+      <select id="limit"><option value="2">2 ГБ</option><option value="4">4 ГБ</option><option value="8">8 ГБ</option><option value="16">16 ГБ</option></select>
+    </div>
+    <div class="row switch-row"><span class="switch-label" id="stats-label">Живая статистика bitrate</span><label class="switch"><input id="stats" type="checkbox" aria-labelledby="stats-label"><span class="switch-ui" aria-hidden="true"></span></label></div>
+    <div class="row switch-row"><span class="switch-label" id="autopause-label">Пауза вместе с видео</span><label class="switch"><input id="autopause" type="checkbox" aria-labelledby="autopause-label"><span class="switch-ui" aria-hidden="true"></span></label></div>
+    <div class="readout" id="readout"></div>
+    <div class="lock" id="lock" hidden>Идёт запись — новые параметры применятся со следующей.</div>
+    <div class="error" id="error" hidden></div>
+  </main>
+
+  <footer class="foot">
+    <button id="reset" class="btn ghost" type="button">Сброс</button>
+    <button id="export" class="btn magenta" type="button">Экспорт</button>
+    <button id="done" class="btn primary" type="button">Готово</button>
+  </footer>
+</div>
+<script src="hotkeys.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>
